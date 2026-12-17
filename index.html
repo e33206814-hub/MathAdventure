@@ -1,0 +1,431 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MathAdventure - مغامرات الرياضيات</title>
+  <style>
+    :root {
+      --bg: #fdf2f8;
+      --card: #ffffff;
+      --primary: #ec4899;
+      --primary-dark: #be185d;
+      --secondary: #2563eb;
+      --text: #1f2937;
+      --success: #16a34a;
+      --danger: #dc2626;
+    }
+    * { box-sizing: border-box; font-family: Tahoma, Arial, sans-serif; }
+    body {
+      margin: 0;
+      background: linear-gradient(135deg, #fce7f3, #dbeafe);
+      color: var(--text);
+      min-height: 100vh;
+      padding: 16px;
+    }
+    .container {
+      max-width: 780px;
+      margin: 0 auto;
+      background: var(--card);
+      border-radius: 20px;
+      padding: 24px;
+      box-shadow: 0 12px 30px rgba(0,0,0,0.08);
+    }
+    h1, h2, h3 { margin-top: 0; color: var(--primary-dark); }
+    .topbar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      background: #fdf2f8;
+      padding: 12px 16px;
+      border-radius: 14px;
+      margin-bottom: 18px;
+    }
+    .badge {
+      background: #fff;
+      border: 1px solid #f9a8d4;
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-weight: bold;
+      font-size: 14px;
+    }
+    .cities-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 12px;
+      margin: 16px 0;
+    }
+    .city-btn {
+      background: #eff6ff;
+      border: 2px solid #93c5fd;
+      border-radius: 14px;
+      padding: 14px;
+      text-align: right;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+    .city-btn:hover { transform: translateY(-2px); border-color: var(--secondary); }
+    .btn {
+      background: var(--primary);
+      color: #fff;
+      border: none;
+      border-radius: 12px;
+      padding: 10px 18px;
+      font-size: 15px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+    .btn:hover { background: var(--primary-dark); }
+    .btn-sec {
+      background: var(--secondary);
+    }
+    .btn-sec:hover { background: #1d4ed8; }
+    .btn-light {
+      background: #f3f4f6;
+      color: var(--text);
+    }
+    input[type="text"], input[type="password"], input[type="number"] {
+      padding: 10px 12px;
+      border: 2px solid #d1d5db;
+      border-radius: 10px;
+      font-size: 15px;
+      width: 100%;
+      max-width: 280px;
+    }
+    .question-box {
+      background: #f8fafc;
+      border: 2px solid #e2e8f0;
+      border-radius: 16px;
+      padding: 20px;
+      margin-top: 14px;
+    }
+    .q-text {
+      font-size: 28px;
+      font-weight: bold;
+      text-align: center;
+      margin: 16px 0;
+      color: var(--secondary);
+    }
+    .row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+    .msg { margin-top: 10px; font-weight: bold; min-height: 24px; }
+    .ok { color: var(--success); }
+    .err { color: var(--danger); }
+    table { width: 100%; border-collapse: collapse; margin-top: 12px; }
+    th, td { border: 1px solid #e5e7eb; padding: 8px 10px; text-align: center; }
+    th { background: #fce7f3; }
+    .hidden { display: none; }
+  </style>
+</head>
+<body>
+<div class="container">
+  <div class="topbar">
+    <div>
+      <strong>★ MathAdventure</strong>
+      <span id="studentLabel" style="margin-right:8px; color:#6b7280;"></span>
+    </div>
+    <div class="row">
+      <span class="badge" id="scoreBadge">النقاط: 0</span>
+      <span class="badge" id="timerBadge">الوقت: 50 ث</span>
+      <button class="btn btn-light" onclick="openScreen('homeScreen')">الرئيسية</button>
+      <button class="btn btn-sec" onclick="openScreen('teacherLoginScreen')">دخول المعلمة</button>
+    </div>
+  </div>
+
+  <!-- الشاشة الرئيسية -->
+  <div id="homeScreen">
+    <h1>لعبة مغامرات الرياضيات</h1>
+    <p>أهلاً بكِ في مغامرة جدول الضرب حتى ١٢! اختاري مدينة وابدئي التحدي.</p>
+
+    <div class="row" style="margin-bottom: 16px;">
+      <input type="text" id="studentNameInput" placeholder="اكتبي اسمكِ هنا (مثال: إلهام)" />
+      <button class="btn" onclick="saveStudentName()">حفظ الاسم</button>
+      <button class="btn btn-light" onclick="openScreen('guideScreen')">تعليمات اللعبة</button>
+    </div>
+
+    <h3>المدن الرياضية (٩ مدن)</h3>
+    <div class="cities-grid" id="citiesGrid"></div>
+  </div>
+
+  <!-- شاشة التعليمات -->
+  <div id="guideScreen" class="hidden">
+    <h2>تعليمات اللعبة</h2>
+    <ul>
+      <li>تضم اللعبة <strong>٩ مدن رياضية</strong>، ولكل مدينة رقم وكلمة مرور لفتحها.</li>
+      <li>في كل مدينة <strong>١٠ أسئلة</strong> في جدول الضرب من ١ إلى ١٢.</li>
+      <li>لكل سؤال مؤقت مدته <strong>٥٠ ثانية</strong>.</li>
+      <li>تحصلين على <strong>١٠ نقاط</strong> عن كل إجابة صحيحة، وتُحفظ النتائج لمتابعة المعلمة.</li>
+    </ul>
+    <button class="btn" onclick="openScreen('homeScreen')">العودة للمدن</button>
+  </div>
+
+  <!-- شاشة كلمة مرور المدينة -->
+  <div id="cityAuthScreen" class="hidden">
+    <h2 id="authCityTitle"></h2>
+    <p id="authCityHint"></p>
+    <div class="row">
+      <input type="password" id="cityPassInput" placeholder="أدخلي كلمة مرور المدينة" />
+      <button class="btn" onclick="verifyCityPassword()">دخول المدينة</button>
+      <button class="btn btn-light" onclick="openScreen('homeScreen')">رجوع</button>
+    </div>
+    <p class="msg err" id="authMsg"></p>
+  </div>
+
+  <!-- شاشة اللعب -->
+  <div id="gameScreen" class="hidden">
+    <div class="row" style="justify-content: space-between;">
+      <h2 id="activeCityTitle"></h2>
+      <span class="badge" id="qCounterBadge">السؤال ١ من ١٠</span>
+    </div>
+    <div class="question-box">
+      <div class="q-text" id="questionText"></div>
+      <div class="row" style="justify-content: center;">
+        <input type="number" id="answerInput" placeholder="اكتبي الناتج" />
+        <button class="btn" onclick="submitAnswer()">تحقق</button>
+      </div>
+      <div class="msg" id="answerMsg" style="text-align:center;"></div>
+    </div>
+  </div>
+
+  <!-- شاشة ملخص المدينة -->
+  <div id="summaryScreen" class="hidden">
+    <h2>انتهت تحديات المدينة!</h2>
+    <p id="summaryText"></p>
+    <button class="btn" onclick="openScreen('homeScreen')">اختيار مدينة أخرى</button>
+  </div>
+
+  <!-- دخول المعلمة -->
+  <div id="teacherLoginScreen" class="hidden">
+    <h2>دخول المعلمة</h2>
+    <p>أدخلي رمز الدخول الخاص بالمعلمة لعرض النتائج وكلمات مرور المدن.</p>
+    <div class="row">
+      <input type="password" id="teacherPassInput" placeholder="رمز المعلمة (الافتراضي: 1234)" />
+      <button class="btn btn-sec" onclick="loginTeacher()">دخول</button>
+    </div>
+    <p class="msg err" id="teacherLoginMsg"></p>
+  </div>
+
+  <!-- لوحة المعلمة -->
+  <div id="teacherDashboard" class="hidden">
+    <h2>لوحة متابعة المعلمة</h2>
+    <h3>سجل نتائج الطالبات</h3>
+    <table>
+      <thead>
+        <tr>
+          <th>الطالبة</th>
+          <th>المدينة</th>
+          <th>النتيجة بالمدينة</th>
+          <th>إجمالي النقاط</th>
+          <th>الوقت</th>
+        </tr>
+      </thead>
+      <tbody id="resultsBody"></tbody>
+    </table>
+
+    <h3 style="margin-top:20px;">أرقام وكلمات مرور المدن الـ ٩</h3>
+    <table>
+      <thead>
+        <tr>
+          <th>رقم المدينة</th>
+          <th>اسم المدينة</th>
+          <th>كلمة المرور</th>
+        </tr>
+      </thead>
+      <tbody id="passwordsBody"></tbody>
+    </table>
+  </div>
+</div>
+
+<script>
+  const cities = [
+    { id: 1, name: "مدينة الأرقام المضيئة", pass: "101", base: 2 },
+    { id: 2, name: "واحة الضرب السريع", pass: "202", base: 3 },
+    { id: 3, name: "قلعة الجداول الذهبية", pass: "303", base: 4 },
+    { id: 4, name: "وادي الكواكب الحسابية", pass: "404", base: 5 },
+    { id: 5, name: "جزيرة الألغاز الكبرى", pass: "505", base: 6 },
+    { id: 6, name: "جبال التحدي العالي", pass: "606", base: 7 },
+    { id: 7, name: "مدينة النجوم المتألقة", pass: "707", base: 8 },
+    { id: 8, name: "قصر العباقرة الصغار", pass: "808", base: 9 },
+    { id: 9, name: "قمة أبطال جدول ١٢", pass: "909", base: 12 }
+  ];
+
+  let score = Number(localStorage.getItem("ma_score") || 0);
+  let studentName = localStorage.getItem("ma_student") || "بطلة الرياضيات";
+  let results = JSON.parse(localStorage.getItem("ma_results") || "[]");
+
+  let currentCity = null;
+  let questions = [];
+  let qIndex = 0;
+  let cityCorrect = 0;
+  let timerId = null;
+  let timeLeft = 50;
+
+  function updateTopbar() {
+    document.getElementById("scoreBadge").textContent = `النقاط: ${score}`;
+    document.getElementById("studentLabel").textContent = `| الطالبة: ${studentName}`;
+    document.getElementById("studentNameInput").value = studentName === "بطلة الرياضيات" ? "" : studentName;
+  }
+
+  function saveStudentName() {
+    const val = document.getElementById("studentNameInput").value.trim();
+    if (val) {
+      studentName = val;
+      localStorage.setItem("ma_student", studentName);
+      updateTopbar();
+      alert("تم حفظ اسمكِ بنجاح!");
+    }
+  }
+
+  function openScreen(id) {
+    stopTimer();
+    ["homeScreen", "guideScreen", "cityAuthScreen", "gameScreen", "summaryScreen", "teacherLoginScreen", "teacherDashboard"]
+      .forEach(s => document.getElementById(s).classList.add("hidden"));
+    document.getElementById(id).classList.remove("hidden");
+    if (id === "teacherDashboard") renderTeacherData();
+  }
+
+  function renderCities() {
+    const grid = document.getElementById("citiesGrid");
+    grid.innerHTML = "";
+    cities.forEach(c => {
+      const btn = document.createElement("button");
+      btn.className = "city-btn";
+      btn.innerHTML = `<strong>المدينة ${c.id}: ${c.name}</strong><br><small>١٠ أسئلة • مؤقت ٥٠ ثانية</small>`;
+      btn.onclick = () => promptCity(c);
+      grid.appendChild(btn);
+    });
+  }
+
+  function promptCity(city) {
+    currentCity = city;
+    document.getElementById("authCityTitle").textContent = `المدينة ${city.id}: ${city.name}`;
+    document.getElementById("authCityHint").textContent = `أدخلي كلمة المرور لفتح هذه المدينة (تلميح للمعاينة: ${city.pass}).`;
+    document.getElementById("cityPassInput").value = "";
+    document.getElementById("authMsg").textContent = "";
+    openScreen("cityAuthScreen");
+  }
+
+  function verifyCityPassword() {
+    const input = document.getElementById("cityPassInput").value.trim();
+    if (input === currentCity.pass) {
+      startCityGame(currentCity);
+    } else {
+      document.getElementById("authMsg").textContent = "كلمة المرور غير صحيحة، حاولي مرة أخرى.";
+    }
+  }
+
+  function generateQuestions(city) {
+    const list = [];
+    for (let i = 0; i < 10; i++) {
+      const a = i < 4 ? city.base : Math.floor(Math.random() * 12) + 1;
+      const b = Math.floor(Math.random() * 12) + 1;
+      list.push({ a, b, ans: a * b });
+    }
+    return list;
+  }
+
+  function startCityGame(city) {
+    questions = generateQuestions(city);
+    qIndex = 0;
+    cityCorrect = 0;
+    document.getElementById("activeCityTitle").textContent = `المدينة ${city.id}: ${city.name}`;
+    openScreen("gameScreen");
+    loadQuestion();
+  }
+
+  function loadQuestion() {
+    stopTimer();
+    timeLeft = 50;
+    document.getElementById("timerBadge").textContent = `الوقت: ${timeLeft} ث`;
+    document.getElementById("qCounterBadge").textContent = `السؤال ${qIndex + 1} من 10`;
+    const q = questions[qIndex];
+    document.getElementById("questionText").textContent = `${q.a} × ${q.b} = ؟`;
+    const ansInput = document.getElementById("answerInput");
+    ansInput.value = "";
+    ansInput.focus();
+    document.getElementById("answerMsg").textContent = "";
+
+    timerId = setInterval(() => {
+      timeLeft--;
+      document.getElementById("timerBadge").textContent = `الوقت: ${timeLeft} ث`;
+      if (timeLeft <= 0) {
+        stopTimer();
+        document.getElementById("answerMsg").className = "msg err";
+        document.getElementById("answerMsg").textContent = `انتهى الوقت! الإجابة الصحيحة هي ${q.ans}`;
+        setTimeout(nextQuestion, 1100);
+      }
+    }, 1000);
+  }
+
+  function stopTimer() {
+    if (timerId) {
+      clearInterval(timerId);
+      timerId = null;
+    }
+  }
+
+  function submitAnswer() {
+    const val = Number(document.getElementById("answerInput").value);
+    const q = questions[qIndex];
+    const msg = document.getElementById("answerMsg");
+    stopTimer();
+
+    if (val === q.ans) {
+      cityCorrect++;
+      score += 10;
+      localStorage.setItem("ma_score", score);
+      updateTopbar();
+      msg.className = "msg ok";
+      msg.textContent = "أحسنتِ! إجابة صحيحة (+10 نقاط)";
+    } else {
+      msg.className = "msg err";
+      msg.textContent = `إجابة غير صحيحة. الناتج الصحيح هو ${q.ans}`;
+    }
+    setTimeout(nextQuestion, 1000);
+  }
+
+  function nextQuestion() {
+    qIndex++;
+    if (qIndex < questions.length) {
+      loadQuestion();
+    } else {
+      results.unshift({
+        student: studentName,
+        city: `المدينة ${currentCity.id}: ${currentCity.name}`,
+        cityScore: `${cityCorrect} / 10`,
+        totalScore: score,
+        time: new Date().toLocaleString("ar-BH")
+      });
+      localStorage.setItem("ma_results", JSON.stringify(results));
+      document.getElementById("summaryText").textContent =
+        `أجابتِ يا ${studentName} عن ${cityCorrect} من 10 أسئلة بشكل صحيح في ${currentCity.name}، ومجموع نقاطكِ الآن هو ${score} نقطة.`;
+      openScreen("summaryScreen");
+    }
+  }
+
+  function loginTeacher() {
+    const code = document.getElementById("teacherPassInput").value.trim();
+    if (code === "1234") {
+      document.getElementById("teacherLoginMsg").textContent = "";
+      openScreen("teacherDashboard");
+    } else {
+      document.getElementById("teacherLoginMsg").textContent = "رمز المعلمة غير صحيح.";
+    }
+  }
+
+  function renderTeacherData() {
+    const rBody = document.getElementById("resultsBody");
+    rBody.innerHTML = results.length
+      ? results.map(r => `<tr><td>${r.student}</td><td>${r.city}</td><td>${r.cityScore}</td><td>${r.totalScore}</td><td>${r.time}</td></tr>`).join("")
+      : `<tr><td colspan="5">لا توجد نتائج مسجلة بعد.</td></tr>`;
+
+    const pBody = document.getElementById("passwordsBody");
+    pBody.innerHTML = cities.map(c => `<tr><td>${c.id}</td><td>${c.name}</td><td>${c.pass}</td></tr>`).join("");
+  }
+
+  updateTopbar();
+  renderCities();
+</script>
+</body>
+</html>
